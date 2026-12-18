@@ -8,6 +8,6 @@ using MediatR;
 namespace TodoListApp.Application.Features.Categories.Commands.DeleteCategory
 {
     /// <summary>Command برای حذف یک دسته‌بندی</summary>
-    public sealed record DeleteCategoryCommand(Guid CategoryId) : IRequest<Unit>;
+    public sealed record DeleteCategoryCommand(Guid CategoryId, Guid OwnerId) : IRequest<Unit>;
 }
 

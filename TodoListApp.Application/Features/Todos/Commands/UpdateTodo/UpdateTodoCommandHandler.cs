@@ -6,7 +6,6 @@ using TodoListApp.Domain.Enums;
 using TodoListApp.Domain.Exceptions; // برای DomainException
 using TodoListApp.Domain.Services.Interfaces;
 using TodoListApp.Application.Common.Interfaces.Repositories;
-using Nest;
 
 namespace TodoListApp.Application.Features.Todos.Commands.UpdateTodo
 {

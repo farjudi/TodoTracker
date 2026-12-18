@@ -60,7 +60,7 @@ namespace Todo_Api.Controllers
         [HttpGet("{id:guid}")]
         public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
         {
-            var category = await _mediator.Send(new GetCategoryByIdQuery(id), ct);
+            var category = await _mediator.Send(new GetCategoryByIdQuery(id, _currentUser.GetUserId()), ct);
             if(category is null)
             {
                 return NotFound();
@@ -82,7 +82,7 @@ namespace Todo_Api.Controllers
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
         {
-            await _mediator.Send(new DeleteCategoryCommand(id), ct);
+            await _mediator.Send(new DeleteCategoryCommand(id, _currentUser.GetUserId()), ct);
 
             return NoContent();
         }

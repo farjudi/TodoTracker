@@ -23,7 +23,8 @@ namespace TodoListApp.Application.Features.Categories.Commands.DeleteCategory
             // گرفتن دسته‌بندی از دیتابیس
             var category = await _categoryRepository.GetByIdAsync(request.CategoryId, ct);
 
-            if (category is null)
+            // Another user's category is reported as missing so its existence is not disclosed.
+            if (category is null || category.OwnerId != request.OwnerId)
                 throw new NotFoundException("Category", request.CategoryId);
 
             // حذف از Repository

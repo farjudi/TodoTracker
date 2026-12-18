@@ -5,7 +5,8 @@ using TodoListApp.Application.Common.Interfaces.Repositories;
 
 namespace TodoListApp.Application.Features.Categories.Queries.GetCategoryById
 {
-    public sealed record GetCategoryByIdQuery(Guid Id) : IRequest<Category?>;
+    /// <summary>Returns the category only if it belongs to <paramref name="OwnerId"/>; otherwise null.</summary>
+    public sealed record GetCategoryByIdQuery(Guid Id, Guid OwnerId) : IRequest<Category?>;
 
     public sealed class GetCategoryByIdQueryHandler
         : IRequestHandler<GetCategoryByIdQuery, Category?>
@@ -19,7 +20,10 @@ namespace TodoListApp.Application.Features.Categories.Queries.GetCategoryById
 
         public async Task<Category?> Handle(GetCategoryByIdQuery request, CancellationToken ct)
         {
-            return await _repository.GetByIdAsync(request.Id, ct);
+            var category = await _repository.GetByIdAsync(request.Id, ct);
+
+            // Another user's category is reported as missing so its existence is not disclosed.
+            return category is not null && category.OwnerId == request.OwnerId ? category : null;
         }
     }
 }

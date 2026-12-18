@@ -59,20 +59,10 @@ namespace Todo_Api.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Register(RegisterUserRequest req, CancellationToken ct)
         {
-            try
-            {
-                var user = await _mediator.Send(new RegisterUserCommand(req.Username, req.Email, req.Password), ct);
-                var result = user.ToUserResponse();
-                return Ok(result);
-            }
-            catch (Exception ex)
-            {
-                // لاگ‌گیری ساده
-                Console.WriteLine($" Register error: {ex.Message}");
-                Console.WriteLine(ex.StackTrace);
-
-                return StatusCode(500, new { error = ex.Message });
-            }
+            // Errors (duplicate email/username => 409, validation => 422, others => 500)
+            // are mapped by ExceptionHandlingMiddleware without exposing internals.
+            var user = await _mediator.Send(new RegisterUserCommand(req.Username, req.Email, req.Password), ct);
+            return Ok(user.ToUserResponse());
         }
 
 
@@ -123,7 +113,8 @@ namespace Todo_Api.Controllers
         //    return Ok(new { message = "Password changed successfully" });
         //}
 
-        [HttpPut("Settings ")]
+        [HttpPut("Settings")]
+        [Authorize]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> UpdateUserProfile([FromBody] UpdateUserCommand command, CancellationToken ct)

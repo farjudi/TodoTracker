@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using MediatR;
+using TodoListApp.Application.Common.Exceptions;
 using TodoListApp.Application.Common.Interfaces.Repositories;
 using TodoListApp.Application.Common.Interfaces.Security;
 using TodoListApp.Domain.Entities;
@@ -30,11 +31,11 @@ namespace TodoListApp.Application.Features.Users.Commands.RegisterUser
             // اطمینان از عدم وجود کاربر با ایمیل یا نام کاربری (ساده)
             var existingByEmail = await _userRepo.GetByEmailAsync(request.Email, ct);
             if (existingByEmail is not null)
-                throw new InvalidOperationException("Email already in use.");
+                throw new ConflictException("Email already in use.");
 
             var existingByUsername = await _userRepo.GetByUsernameAsync(request.Username, ct);
             if (existingByUsername is not null)
-                throw new InvalidOperationException("Username already in use.");
+                throw new ConflictException("Username already in use.");
 
             var hash = _hasher.Hash(request.Password);
             var user = _domain.Create(Guid.NewGuid(), request.Username, request.Email, hash);

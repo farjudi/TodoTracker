@@ -19,19 +19,14 @@ namespace Todo_Api.Services
 
         public Guid GetUserId()
         {
-           var  userIdClaim=_httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
-            return Guid.Parse(userIdClaim);
-            // برای حالت توسعه (بدون JWT)
-            if (string.IsNullOrEmpty(userIdClaim))
-            {
-                userIdClaim = _httpContextAccessor.HttpContext?.
-                    Request.Headers["X_User_Id"].FirstOrDefault();
-            }
+            // The id must come from the validated JWT only. Never fall back to a client-supplied
+            // header: that would let any caller act as any user.
+            var userIdClaim = _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (Guid.TryParse(userIdClaim, out var userId))
                 return userId;
 
-            throw new InvalidOperationException("User ID not found");
+            throw new UnauthorizedAccessException("The access token does not contain a valid user id.");
         }
     }
 }

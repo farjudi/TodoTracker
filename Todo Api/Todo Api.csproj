@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Todo_Api</RootNamespace>
+    <UserSecretsId>015aed6b-d146-410d-8b00-818c3a12c66e</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
